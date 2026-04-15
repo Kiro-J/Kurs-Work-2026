@@ -1,24 +1,23 @@
-const { Pool } = require('pg');
 require('dotenv').config();
+const { Pool } = require('pg');
 
 const pool = new Pool({
-  host: process.env.DB_HOST,
-  port: process.env.DB_PORT,
-  user: process.env.DB_USER,
-  password: process.env.DB_PASSWORD,
-  database: process.env.DB_NAME,
-  max: 20, // Максимальное количество клиентов в пуле
-  idleTimeoutMillis: 30000, // Время ожидания простоя перед закрытием
-  connectionTimeoutMillis: 2000, // Таймаут подключения
+  host: process.env.DB_HOST || 'localhost',
+  port: process.env.DB_PORT || 5432,
+  user: process.env.DB_USER || 'postgres',
+  password: process.env.DB_PASSWORD || 'postgres',
+  database: process.env.DB_NAME || 'hostel_db',
+  max: 20,
+  idleTimeoutMillis: 30000,
+  connectionTimeoutMillis: 2000,
 });
 
-// Проверка подключения при запуске
 pool.on('connect', () => {
-  console.log('✅ Подключено к базе данных PostgreSQL');
+  console.log('✅ Connected to PostgreSQL');
 });
 
 pool.on('error', (err) => {
-  console.error('❌ Ошибка пула соединений:', err);
+  console.error('❌ Unexpected error on idle client', err);
   process.exit(-1);
 });
 

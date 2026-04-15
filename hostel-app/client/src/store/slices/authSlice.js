@@ -2,50 +2,28 @@ import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 import * as SecureStore from 'expo-secure-store';
 import api from '../../api/client';
 
-/**
- * Асинхронный экшен для входа пользователя
- */
 export const login = createAsyncThunk(
   'auth/login',
   async ({ email, password }, { rejectWithValue }) => {
     try {
       const { data } = await api.post('/auth/login', { email, password });
-      // Сохраняем токен в безопасном хранилище
-      await SecureStore.setItemAsync('accessToken', data.data.token);
-      return data.data.user;
+      await SecureStore.setItemAsync('accessToken', data.token);
+      return data.user;
     } catch (error) {
-      return rejectWithValue(error.response?.data?.message || 'Ошибка входа');
+      return rejectWithValue(error.response?.data?.message || 'Login failed');
     }
   }
 );
 
-/**
- * Асинхронный экшен для регистрации пользователя
- */
 export const register = createAsyncThunk(
   'auth/register',
-  async ({ name, email, password, phone }, { rejectWithValue }) => {
+  async ({ name, email, password }, { rejectWithValue }) => {
     try {
-      const { data } = await api.post('/auth/register', { name, email, password, phone });
-      await SecureStore.setItemAsync('accessToken', data.data.token);
-      return data.data.user;
+      const { data } = await api.post('/auth/register', { name, email, password });
+      await SecureStore.setItemAsync('accessToken', data.token);
+      return data.user;
     } catch (error) {
-      return rejectWithValue(error.response?.data?.message || 'Ошибка регистрации');
-    }
-  }
-);
-
-/**
- * Асинхронный экшен для получения профиля
- */
-export const getProfile = createAsyncThunk(
-  'auth/getProfile',
-  async (_, { rejectWithValue }) => {
-    try {
-      const { data } = await api.get('/auth/me');
-      return data.data;
-    } catch (error) {
-      return rejectWithValue(error.response?.data?.message || 'Ошибка получения профиля');
+      return rejectWithValue(error.response?.data?.message || 'Registration failed');
     }
   }
 );
@@ -64,7 +42,6 @@ const authSlice = createSlice({
       state.user = null;
       state.token = null;
       state.isAuthenticated = false;
-      state.error = null;
       SecureStore.deleteItemAsync('accessToken');
     },
     clearError: (state) => {
@@ -73,7 +50,6 @@ const authSlice = createSlice({
   },
   extraReducers: (builder) => {
     builder
-      // Login
       .addCase(login.pending, (state) => {
         state.isLoading = true;
         state.error = null;
@@ -87,7 +63,6 @@ const authSlice = createSlice({
         state.isLoading = false;
         state.error = action.payload;
       })
-      // Register
       .addCase(register.pending, (state) => {
         state.isLoading = true;
         state.error = null;
@@ -100,21 +75,6 @@ const authSlice = createSlice({
       .addCase(register.rejected, (state, action) => {
         state.isLoading = false;
         state.error = action.payload;
-      })
-      // Get Profile
-      .addCase(getProfile.pending, (state) => {
-        state.isLoading = true;
-        state.error = null;
-      })
-      .addCase(getProfile.fulfilled, (state, action) => {
-        state.isLoading = false;
-        state.user = action.payload;
-        state.isAuthenticated = true;
-      })
-      .addCase(getProfile.rejected, (state, action) => {
-        state.isLoading = false;
-        state.error = action.payload;
-        state.isAuthenticated = false;
       });
   },
 });
