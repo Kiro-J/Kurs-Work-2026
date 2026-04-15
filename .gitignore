@@ -1,0 +1,53 @@
+```
+# Dependencies
+node_modules/
+
+# Build artifacts
+/dist/
+/build/
+
+# Environment variables
+.env
+.env.local
+*.env.*
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Logs
+*.log
+
+# Temporary files
+*.tmp
+*.swp
+*.swo
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# IDE specific
+.vscode/
+.idea/
+
+# Coverage reports
+coverage/
+htmlcov/
+.coverage
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# Processed images (if any generated during build)
+*.jpg
+*.jpeg
+*.png
+*.gif
+*.bmp
+*.webp
+```
