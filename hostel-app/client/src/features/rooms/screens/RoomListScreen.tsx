@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, FlatList, Image, TouchableOpacity, StyleSheet, ActivityIndicator, RefreshControl } from 'react-native';
+import { View, Text, FlatList, TouchableOpacity, StyleSheet, ActivityIndicator, RefreshControl, ScrollView } from 'react-native';
 import api from '../../../../api/client';
 import { theme } from '../../../../theme';
 
@@ -34,27 +34,19 @@ export default function RoomListScreen({ navigation }) {
       style={styles.card}
       onPress={() => navigation.navigate('RoomDetails', { room: item })}
     >
-      <Image source={{ uri: item.image_url }} style={styles.image} />
       <View style={styles.cardContent}>
         <View style={styles.header}>
           <Text style={styles.title}>Номер {item.room_number}</Text>
-          <Text style={styles.price}>{parseFloat(item.price_per_night).toLocaleString()} ₽</Text>
+          <Text style={styles.price}>{parseFloat(item.price).toLocaleString()} ₽</Text>
         </View>
-        <Text style={styles.type}>{item.type_name}</Text>
-        <View style={styles.details}>
-          <Text style={styles.detail}>{item.area} м²</Text>
-          <Text style={styles.detail}>•</Text>
-          <Text style={styles.detail}>{item.floor} этаж</Text>
-        </View>
-        {item.metrics && item.metrics.length > 0 && (
-          <View style={styles.metrics}>
-            {item.metrics.slice(0, 3).map((metric, index) => (
-              <View key={index} style={styles.metricBadge}>
-                <Text style={styles.metricText}>{metric}</Text>
-              </View>
-            ))}
+        <Text style={styles.type}>{item.type}</Text>
+        <View style={styles.statusContainer}>
+          <View style={[styles.statusBadge, item.is_occupied ? styles.occupied : styles.available]}>
+            <Text style={styles.statusText}>
+              {item.is_occupied ? 'Занят' : 'Свободен'}
+            </Text>
           </View>
-        )}
+        </View>
       </View>
     </TouchableOpacity>
   );
@@ -71,10 +63,15 @@ export default function RoomListScreen({ navigation }) {
     <FlatList
       data={rooms}
       renderItem={renderRoom}
-      keyExtractor={(item) => item.room_number.toString()}
+      keyExtractor={(item) => item.id.toString()}
       contentContainerStyle={styles.list}
       refreshControl={
         <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[theme.colors.primary]} />
+      }
+      ListEmptyComponent={
+        <View style={styles.center}>
+          <Text style={styles.emptyText}>Нет доступных номеров</Text>
+        </View>
       }
     />
   );
@@ -82,17 +79,19 @@ export default function RoomListScreen({ navigation }) {
 
 const styles = StyleSheet.create({
   list: { padding: 16 },
-  center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
+  center: { flex: 1, justifyContent: 'center', alignItems: 'center', minHeight: 300 },
+  emptyText: { fontSize: 16, color: theme.colors.textLight, textAlign: 'center' },
   card: { backgroundColor: theme.colors.white, borderRadius: theme.borderRadius.lg, marginBottom: 16, overflow: 'hidden', ...theme.shadows.md },
-  image: { width: '100%', height: 180 },
   cardContent: { padding: 16 },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 },
   title: { fontSize: 18, fontWeight: 'bold', color: theme.colors.text },
   price: { fontSize: 18, fontWeight: 'bold', color: theme.colors.primary },
-  type: { fontSize: 14, color: theme.colors.textLight, marginBottom: 8 },
-  details: { flexDirection: 'row', alignItems: 'center', marginBottom: 12 },
-  detail: { fontSize: 14, color: theme.colors.textLight, marginHorizontal: 4 },
-  metrics: { flexDirection: 'row', flexWrap: 'wrap' },
-  metricBadge: { backgroundColor: theme.colors.backgroundSecondary, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 12, marginRight: 6, marginBottom: 6 },
-  metricText: { fontSize: 12, color: theme.colors.textLight },
+  type: { fontSize: 14, color: theme.colors.textLight, marginBottom: 12 },
+  statusContainer: { marginTop: 8 },
+  statusBadge: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 16, alignSelf: 'flex-start' },
+  occupied: { backgroundColor: '#fee2e2' },
+  available: { backgroundColor: '#dcfce7' },
+  statusText: { fontSize: 12, fontWeight: '600' },
+  occupiedText: { color: '#dc2626' },
+  availableText: { color: '#16a34a' },
 });
